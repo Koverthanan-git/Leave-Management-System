@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard - Leave Management System</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .sidebar {
+            transition: all 0.3s;
+        }
+        .sidebar.collapsed {
+            width: 4rem;
+        }
+        .sidebar.collapsed .nav-text {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <div class="sidebar bg-blue-800 text-white w-64 flex-shrink-0 flex flex-col">
+            <div class="p-4 border-b border-blue-700">
+                <h1 class="text-xl font-bold">HR Portal</h1>
+                <p class="text-sm text-blue-200">Welcome, {{ user.full_name or user.email }}</p>
+            </div>
+            <nav class="mt-4 flex-1 flex flex-col">
+                <a href="#dashboard" class="flex items-center px-4 py-3 text-blue-100 hover:bg-blue-700" onclick="showSection('dashboard')">
+                    <i class="material-icons mr-3">dashboard</i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="#pending-approvals" class="flex items-center px-4 py-3 text-blue-100 hover:bg-blue-700" onclick="showSection('pending-approvals')">
+                    <i class="material-icons mr-3">person_add</i>
+                    <span class="nav-text">Pending Approvals</span>
+                    <span id="pending-count" class="ml-auto bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
+                </a>
+                <a href="#employees" class="flex items-center px-4 py-3 text-blue-100 hover:bg-blue-700" onclick="showSection('employees')">
+                    <i class="material-icons mr-3">people</i>
+                    <span class="nav-text">Employees</span>
+                </a>
+                <a href="#leave-requests" class="flex items-center px-4 py-3 bg-blue-900 text-white" onclick="showSection('leave-requests')">
+                    <i class="material-icons mr-3">event_available</i>
+                    <span class="nav-text">Leave Requests</span>
+                </a>
+                <a href="#reports" class="flex items-center px-4 py-3 text-blue-100 hover:bg-blue-700" onclick="showSection('reports')">
+                    <i class="material-icons mr-3">bar_chart</i>
+                    <span class="nav-text">Reports</span>
+                </a>
+                <a href="/logout" class="flex items-center px-4 py-3 text-blue-100 hover:bg-blue-700 mt-auto">
+                    <i class="material-icons mr-3">logout</i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- Top Navigation -->
+            <header class="bg-white shadow">
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center
+                    ">
+                        <h2 class="text-xl font-semibold text-gray-800">Leave Requests</h2>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 rounded-full hover:bg-gray-100">
+                            <i class="material-icons text-gray-600">notifications</i>
+                        </button>
+                        <div class="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center text-white">
+                            {{ user.full_name|default('HR', true)|first|upper }}
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <div class="bg-white rounded-lg shadow p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-lg font-medium">Pending Leave Requests</h3>
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                Export
+                            </button>
+                            <button class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50">
+                                Filter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Leave Requests Table -->
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Employee</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Leave Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dates</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reason</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200" id="leave-requests">
+                                <!-- Leave requests will be loaded here via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Pending Approvals Section -->
+    <div id="pending-approvals-section" class="hidden flex-1 overflow-auto p-6">
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h2 class="text-lg font-medium text-gray-900">Pending Employee Approvals</h2>
+                <p class="mt-1 text-sm text-gray-500">Review and approve employee accounts</p>
+            </div>
+            <div class="divide-y divide-gray-200">
+                <div id="no-pending" class="p-6 text-center text-gray-500">
+                    <i class="material-icons text-gray-400 text-4xl mb-2">check_circle</i>
+                    <p>No pending approvals</p>
+                </div>
+                <div id="pending-list" class="divide-y divide-gray-200">
+                    <!-- Pending employees will be inserted here by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show/hide sections
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            const section = document.getElementById(`${sectionId}-section`);
+            if (section) {
+                section.classList.remove('hidden');
+            }
+            
+            // Update active nav item
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('bg-blue-900', 'text-white');
+                link.classList.add('text-blue-100', 'hover:bg-blue-700');
+            });
+            
+            const activeLink = document.querySelector(`nav a[href="#${sectionId}"]`);
+            if (activeLink) {
+                activeLink.classList.remove('text-blue-100', 'hover:bg-blue-700');
+                activeLink.classList.add('bg-blue-900', 'text-white');
+            }
+            
+            // Load section data
+            if (sectionId === 'pending-approvals') {
+                loadPendingApprovals();
+            }
+        }
+        
+        // Load pending employee approvals
+        async function loadPendingApprovals() {
+            try {
+                const response = await fetch('/api/pending-employees');
+                if (!response.ok) throw new Error('Failed to load pending employees');
+                
+                const employees = await response.json();
+                const pendingList = document.getElementById('pending-list');
+                const noPending = document.getElementById('no-pending');
+                const pendingCount = document.getElementById('pending-count');
+                
+                // Update count badge
+                pendingCount.textContent = employees.length;
+                
+                if (employees.length === 0) {
+                    pendingList.innerHTML = '';
+                    noPending.classList.remove('hidden');
+                    return;
+                }
+                
+                noPending.classList.add('hidden');
+                pendingList.innerHTML = employees.map(emp => `
+                    <div class="p-4 flex items-center justify-between" id="employee-${btoa(emp.email)}">
+                        <div>
+                            <div class="font-medium text-gray-900">${emp.full_name || 'New Employee'}</div>
+                            <div class="text-sm text-gray-500">${emp.email}</div>
+                            <div class="text-xs text-gray-400 mt-1">
+                                Employee ID: ${emp.employee_id} • Department: ${emp.department || 'N/A'}
+                            </div>
+                            <div class="text-xs text-gray-400">
+                                Registered: ${new Date(emp.created_at).toLocaleString()}
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="approveEmployee('${emp.email}')" 
+                                    class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                Approve
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Error loading pending approvals:', error);
+                alert('Failed to load pending approvals. Please try again.');
+            }
+        }
+        
+        // Approve employee
+        async function approveEmployee(email) {
+            if (!confirm(`Approve ${email}? This will allow them to access the system.`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/approve-employee/${encodeURIComponent(email)}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to approve employee');
+                }
+                
+                // Remove the employee from the list
+                document.getElementById(`employee-${btoa(email)}`).remove();
+                
+                // Update the count
+                const pendingCount = document.getElementById('pending-count');
+                const newCount = Math.max(0, parseInt(pendingCount.textContent) - 1);
+                pendingCount.textContent = newCount;
+                
+                if (newCount === 0) {
+                    document.getElementById('no-pending').classList.remove('hidden');
+                }
+                
+                alert('Employee approved successfully!');
+                
+            } catch (error) {
+                console.error('Error approving employee:', error);
+                alert(`Error: ${error.message}`);
+            }
+        }
+        
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show the default section (dashboard)
+            showSection('dashboard');
+            // Also load pending approvals to update the count
+            loadPendingApprovals();
+        });
+        // Fetch and display leave requests
+        async function loadLeaveRequests() {
+            try {
+                const response = await fetch('/api/leave-requests/pending');
+                const requests = await response.json();
+                
+                const tbody = document.getElementById('leave-requests');
+                tbody.innerHTML = '';
+                
+                requests.forEach(request => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
+                                    ${request.employee_name.charAt(0).toUpperCase()}
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">${request.employee_name}</div>
+                                    <div class="text-sm text-gray-500">${request.employee_email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            ${request.leave_type}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${new Date(request.start_date).toLocaleDateString()}</div>
+                            <div class="text-sm text-gray-500">to</div>
+                            <div class="text-sm text-gray-900">${new Date(request.end_date).toLocaleDateString()}</div>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            ${request.reason}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                Pending
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <button onclick="approveLeave('${request._id}')" class="text-green-600 hover:text-green-900 mr-3">Approve</button>
+                            <button onclick="rejectLeave('${request._id}')" class="text-red-600 hover:text-red-900">Reject</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error loading leave requests:', error);
+            }
+        }
+
+        // Approve leave request
+        async function approveLeave(requestId) {
+            try {
+                const response = await fetch(`/api/leave-requests/${requestId}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (response.ok) {
+                    loadLeaveRequests();
+                } else {
+                    alert('Failed to approve leave request');
+                }
+            } catch (error) {
+                console.error('Error approving leave:', error);
+            }
+        }
+
+        // Reject leave request
+        async function rejectLeave(requestId) {
+            if (!confirm('Are you sure you want to reject this leave request?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/leave-requests/${requestId}/reject`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                });
+                
+                if (response.ok) {
+                    loadLeaveRequests();
+                } else {
+                    alert('Failed to reject leave request');
+                }
+            } catch (error) {
+                console.error('Error rejecting leave:', error);
+            }
+        }
+
+        // Load leave requests when page loads
+        document.addEventListener('DOMContentLoaded', loadLeaveRequests);
+    </script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - Leave Management System</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material-Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-primary: #1f2937;
+            --text-secondary: #4b5563;
+            --border-color: #e5e7eb;
+            --error-color: #dc2626;
+            --success-color: #059669;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f9fafb;
+            color: var(--text-primary);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .auth-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+        
+        .auth-header {
+            background: linear-gradient(135deg, var(--primary-color), #1e40af);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+        
+        .auth-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .auth-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9375rem;
+        }
+        
+        .auth-content {
+            padding: 2.5rem 2rem;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+            color: var(--text-primary);
+            background-color: #fff;
+            background-clip: padding-box;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .form-control.is-invalid {
+            border-color: var(--error-color);
+            padding-right: calc(1.5em + 0.75rem);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc2626'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc2626' stroke='none'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right calc(0.375em + 0.1875rem) center;
+            background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+        }
+        
+        .invalid-feedback {
+            display: none;
+            width: 100%;
+            margin-top: 0.25rem;
+            font-size: 0.8125rem;
+            color: var(--error-color);
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: middle;
+            user-select: none;
+            border: 1px solid transparent;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+            border-radius: 6px;
+            transition: all 0.15s ease-in-out;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        .btn-google {
+            background-color: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            margin: 1.5rem 0;
+        }
+        
+        .readonly-field {
+            background-color: #f3f4f6 !important;
+            cursor: not-allowed;
+        }
+        
+        .btn-google:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        
+        .btn-google img {
+            margin-right: 0.75rem;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 1.5rem 0;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+        
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .divider:not(:empty)::before {
+            margin-right: 1rem;
+        }
+        
+        .divider:not(:empty)::after {
+            margin-left: 1rem;
+        }
+        
+        .auth-footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+        }
+        
+        .auth-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 0.25rem;
+        }
+        
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            display: none;
+            background-color: #fef2f2;
+            color: var(--error-color);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9375rem;
+            align-items: center;
+            border-left: 4px solid var(--error-color);
+        }
+        
+        .error-message .material-icons {
+            margin-right: 0.5rem;
+            font-size: 1.25rem;
+        }
+        
+        .success-message {
+            display: none;
+            background-color: #ecfdf5;
+            color: var(--success-color);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9375rem;
+            align-items: center;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .success-message .material-icons {
+            margin-right: 0.5rem;
+            font-size: 1.25rem;
+        }
+        
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-header {
+                padding: 1.75rem 1.5rem;
+            }
+            
+            .auth-content {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Enter your details to create an account</p>
+        </div>
+        <div class="auth-content">
+            <div id="error-message" class="error-message">
+                <span class="material-icons">error_outline</span>
+                <span id="error-text">Error message will appear here</span>
+            </div>
+            
+            <div id="success-message" class="success-message">
+                <span class="material-icons">check_circle</span>
+                <span id="success-text">Account created successfully! Redirecting to login...</span>
+            </div>
+            <div id="error-message" class="error-message">
+                <span class="material-icons">error_outline</span>
+                <span id="error-text">Error message will appear here</span>
+            </div>
+            
+            <div id="success-message" class="success-message">
+                <span class="material-icons">check_circle</span>
+                <span id="success-text">Account created successfully! Redirecting to login...</span>
+            </div>
+            
+            <form id="signup-form" method="POST" action="/signup" class="auth-form" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" class="form-control" required>
+                        <div class="invalid-feedback">Please enter your first name</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" class="form-control" required>
+                        <div class="invalid-feedback">Please enter your last name</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Work Email</label>
+                    <input type="email" id="email" name="email" class="form-control" required>
+                    <div class="invalid-feedback">Please enter a valid work email</div>
+                </div>
+
+                <!-- Google Sign In Button -->
+                <button type="button" id="google-signin-btn" class="btn btn-google" style="margin: 1rem 0;">
+                    <img src="https://www.google.com/favicon.ico" alt="Google" style="width: 18px; height: 18px; margin-right: 8px;">
+                    Continue with Google
+                </button>
+                <div id="google-signin-status" style="font-size: 0.875rem; color: #10b981; margin-bottom: 1rem; display: none;">
+                    <i class="material-icons" style="font-size: 16px; vertical-align: middle;">check_circle</i>
+                    <span>Signed in with Google</span>
+                </div>
+                
+                <div class="divider">or continue with email</div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required minlength="8">
+                    <div class="invalid-feedback">Password must be at least 8 characters long</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" 
+                           class="form-control" required>
+                    <div class="invalid-feedback">Passwords do not match</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="role">I am a</label>
+                    <select id="role" name="role" class="form-control" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="employee">Employee</option>
+                        <option value="hr">HR Manager</option>
+                    </select>
+                    <div class="invalid-feedback">Please select your role</div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 2rem;">
+                    <button type="submit" class="btn btn-primary">
+                        Create Account
+                    </button>
+                </div>
+                
+                <div class="auth-footer">
+                    Already have an account? <a href="/login">Sign in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Utility function to show error messages
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            const errorText = document.getElementById('error-text');
+            errorText.textContent = message;
+            errorDiv.style.display = 'flex';
+            
+            // Hide any success message
+            document.getElementById('success-message').style.display = 'none';
+            
+            // Scroll to error message
+            errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Hide error after 5 seconds
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Form initialization and validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('signup-form');
+            const googleSignInBtn = document.getElementById('google-signin-btn');
+            const emailInput = document.getElementById('email');
+            const password = document.getElementById('password');
+            const googleSignInStatus = document.getElementById('google-signin-status');
+            
+            // Check for Google OAuth data from server
+            const googleData = JSON.parse('{{ google_data|tojson|safe }}' || '{}');
+            if (googleData && googleData.email) {
+                // Auto-fill form fields with Google data
+                document.getElementById('first_name').value = googleData.first_name || '';
+                document.getElementById('last_name').value = googleData.last_name || '';
+                document.getElementById('email').value = googleData.email || '';
+                
+                // Disable email field and show Google sign-in status
+                emailInput.readOnly = true;
+                emailInput.classList.add('readonly-field');
+                googleSignInStatus.style.display = 'block';
+                googleSignInBtn.disabled = true;
+            }
+            
+            // Disable Google Sign In if email is manually entered
+            emailInput.addEventListener('input', function() {
+                if (this.value.trim() !== '') {
+                    googleSignInBtn.disabled = true;
+                    this.classList.remove('readonly-field');
+                    this.readOnly = false;
+                    googleSignInStatus.style.display = 'none';
+                } else {
+                    googleSignInBtn.disabled = false;
+                }
+            });
+            
+            // Handle Google Sign In
+            googleSignInBtn.addEventListener('click', async function() {
+                try {
+                    // Store current form data in session storage in case of redirect back
+                    const formData = {
+                        first_name: document.getElementById('first_name').value,
+                        last_name: document.getElementById('last_name').value
+                    };
+                    sessionStorage.setItem('pendingSignupData', JSON.stringify(formData));
+                    
+                    // Redirect to Google OAuth endpoint
+                    window.location.href = '/auth/google';
+                } catch (error) {
+                    console.error('Google sign-in error:', error);
+                    showError('Failed to initiate Google sign-in. Please try again.');
+                }
+            });
+            
+            // Restore form data if returning from Google OAuth
+            const pendingData = sessionStorage.getItem('pendingSignupData');
+            if (pendingData && !googleData.email) {
+                try {
+                    const formData = JSON.parse(pendingData);
+                    document.getElementById('first_name').value = formData.first_name || '';
+                    document.getElementById('last_name').value = formData.last_name || '';
+                    sessionStorage.removeItem('pendingSignupData');
+                } catch (e) {
+                    console.error('Error restoring form data:', e);
+                }
+            }
+            const confirmPassword = document.getElementById('confirm_password');
+            const email = document.getElementById('email');
+            const firstName = document.getElementById('first_name');
+            const lastName = document.getElementById('last_name');
+            const role = document.getElementById('role');
+            
+            // Get URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            // Pre-fill form with Google OAuth data if available
+            const googleEmail = urlParams.get('google_email');
+            const googleFirstName = urlParams.get('first_name');
+            const googleLastName = urlParams.get('last_name');
+            
+            if (googleEmail) {
+                email.value = googleEmail;
+                email.readOnly = true; // Make email read-only since it's from Google
+                email.classList.add('readonly-field');
+            }
+            
+            if (googleFirstName) {
+                firstName.value = googleFirstName;
+            }
+            
+            if (googleLastName) {
+                lastName.value = googleLastName;
+            }
+            
+            // Real-time validation
+            form.addEventListener('input', function(e) {
+                const input = e.target;
+                if (input.checkValidity()) {
+                    input.classList.remove('is-invalid');
+                    const nextSibling = input.nextElementSibling;
+                    if (nextSibling && nextSibling.classList.contains('invalid-feedback')) {
+                        nextSibling.style.display = 'none';
+                    }
+                }
+            });
+            
+            // Password confirmation validation
+            function validatePassword() {
+                if (password.value !== confirmPassword.value) {
+                    confirmPassword.setCustomValidity("Passwords don't match");
+                    confirmPassword.classList.add('is-invalid');
+                    confirmPassword.nextElementSibling.style.display = 'block';
+                    return false;
+                } else {
+                    confirmPassword.setCustomValidity('');
+                    confirmPassword.classList.remove('is-invalid');
+                    confirmPassword.nextElementSibling.style.display = 'none';
+                    return true;
+                }
+            }
+            
+            password.addEventListener('input', validatePassword);
+            confirmPassword.addEventListener('input', validatePassword);
+            
+            // Form submission
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                // Reset previous states
+                document.querySelectorAll('.is-invalid').forEach(el => {
+                    el.classList.remove('is-invalid');
+                });
+                document.getElementById('error-message').style.display = 'none';
+                
+                // Validate form
+                if (!form.checkValidity()) {
+                    e.stopPropagation();
+                    form.classList.add('was-validated');
+                    
+                    // Show first invalid field
+                    const firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) {
+                        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        firstInvalid.focus();
+                        showError('Please fill in all required fields correctly.');
+                    }
+                    return false;
+                }
+                
+                // Validate password match
+                if (!validatePassword()) {
+                    showError('Passwords do not match. Please check and try again.');
+                    return false;
+                }
+                
+                // Validate password strength
+                if (password.value.length < 8) {
+                    showError('Password must be at least 8 characters long.');
+                    password.focus();
+                    return false;
+                }
+                
+                // Show loading state
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalBtnText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Creating account...';
+                
+                try {
+                    const formData = new FormData(form);
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
+                    
+                    let result;
+                    // Log response details for debugging
+                    console.log('Response status:', response.status);
+                    const contentType = response.headers.get('content-type');
+                    console.log('Content-Type:', contentType);
+                    
+                    const responseText = await response.text();
+                    console.log('Response text:', responseText);
+                    
+                    try {
+                        result = JSON.parse(responseText);
+                    } catch (e) {
+                        console.error('Failed to parse JSON response:', e);
+                        console.error('Raw response text:', responseText);
+                        throw new Error('Invalid response format from server. Please try again.');
+                    }
+                    
+                    if (response.ok) {
+                        // Show success message
+                        document.getElementById('success-message').style.display = 'flex';
+                        document.getElementById('error-message').style.display = 'none';
+                        form.reset();
+                        
+                        // Redirect to login after 2 seconds
+                        setTimeout(() => {
+                            window.location.href = result.redirect || '/login?signup=success';
+                        }, 2000);
+                    } else {
+                        // Handle different types of errors
+                        let errorMessage = 'Failed to create account';
+                        if (result && result.detail) {
+                            errorMessage = result.detail;
+                            // Handle specific field errors if available
+                            if (result.detail.includes('email')) {
+                                const emailField = document.getElementById('email');
+                                emailField.classList.add('is-invalid');
+                                emailField.focus();
+                            }
+                        }
+                        throw new Error(errorMessage);
+                    }
+                } catch (error) {
+                    console.error('Signup error:', error);
+                    showError(error.message || 'An unexpected error occurred. Please try again.');
+                    
+                    // Scroll to error message
+                    const errorElement = document.getElementById('error-message');
+                    errorElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } finally {
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnText;
+                }
+            });
+            
+            // Show error message if present in URL
+            const error = urlParams.get('error');
+            if (error) {
+                showError(decodeURIComponent(error));
+                
+                // Hide after 5 seconds
+                setTimeout(() => {
+                    const errorMessage = document.getElementById('error-message');
+                    if (errorMessage) {
+                        errorMessage.style.display = 'none';
+                    }
+                }, 5000);
+            }
+            
+            // Show success message if redirected from signup
+            if (urlParams.get('signup') === 'success') {
+                const successMessage = document.getElementById('success-message');
+                if (successMessage) {
+                    successMessage.style.display = 'flex';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
